@@ -1,0 +1,260 @@
+/* Wireframe style: thin outlines, one typeface, greyscale apart from the factor type colours.
+   Change the look here. */
+:root {
+  --ink: #222222;        /* outlines and text */
+  --muted: #777777;      /* labels and tags */
+  --paper: #ffffff;      /* every fill */
+  --wash: #eeeeee;       /* hover and notice background */
+  --halo: #dddddd;       /* behind the card a new observation was asked from */
+  /* Factor type colours, in the order of the type list in js/config.js.
+     Each type has a very light fill and a vivid outline of the same colour. */
+  --type-1: #fdece8;  --type-1-line: #e0492b;   /* People */
+  --type-2: #fdf3d9;  --type-2-line: #e09a00;   /* Culture */
+  --type-3: #f1f7da;  --type-3-line: #7a9a00;   /* Rules */
+  --type-4: #dff4ef;  --type-4-line: #0e9f85;   /* Structures */
+  --type-5: #e2effc;  --type-5-line: #1f78d8;   /* Money */
+  --type-6: #eeeafa;  --type-6-line: #6a4fd0;   /* Technology */
+  --type-7: #f3ece2;  --type-7-line: #9a6b34;   /* Wider trends */
+  --type-own: #f0f0f0;  --type-own-line: #777777;   /* a type the broker wrote themselves */
+  --line: 1.2;           /* outline width on the board, in board units */
+  --line-heavy: 3;       /* outline width of the selected item or connection */
+  --font: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --border: 1px solid var(--ink);
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body { height: 100%; margin: 0; }
+body {
+  display: flex;
+  flex-direction: column;
+  font: 13px/1.55 var(--font);
+  color: var(--ink);
+  background: var(--paper);
+}
+
+button {
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: var(--border);
+  border-radius: 0;
+  padding: 8px 16px;
+  cursor: pointer;
+}
+button:hover { background: var(--wash); }
+button[aria-expanded="true"], button[aria-expanded="true"]:hover,
+button[aria-pressed="true"], button[aria-pressed="true"]:hover { background: var(--ink); color: var(--paper); }
+button:disabled { color: #aaaaaa; border-color: #aaaaaa; background: var(--paper); cursor: default; }
+
+textarea, input[type="text"], select {
+  display: block;
+  width: 100%;
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: var(--border);
+  border-radius: 0;
+  padding: 10px 12px;
+}
+textarea { resize: vertical; }
+
+/* Toolbar */
+#toolbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 16px 24px;
+  border-bottom: var(--border);
+}
+#toolbar .title { font-size: 11px; font-weight: bold; letter-spacing: 1px; text-transform: uppercase; }
+#toolbar .group { display: flex; gap: 10px; }
+#toolbar .right { margin-left: auto; }
+
+#notice {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 24px;
+  border-bottom: var(--border);
+  background: var(--wash);
+}
+#notice-text { flex: 1; }
+
+/* The aim: the heading of the page. The largest text in the tool, on white, with a heavy rule under it
+   that the board hangs from. The heavy line is the aim's mark, here and around its text box in the panel. */
+#aim-title {
+  flex: none;
+  display: block;
+  width: 100%;
+  padding: 14px 24px 16px;
+  border: 0;
+  border-bottom: 2px solid var(--ink);
+  text-align: left;
+  background: var(--paper);
+}
+#aim-title:hover { background: var(--paper); }
+#aim-title:hover #aim-text { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+#aim-label { display: block; margin-bottom: 4px; font-size: 11px; font-weight: bold; letter-spacing: 1.5px; text-transform: uppercase; }
+#aim-text { display: block; max-width: 900px; font-size: 18px; font-weight: 500; line-height: 1.35; }
+
+/* Board */
+#stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+#board {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#board-hint {
+  position: absolute;
+  left: 24px;
+  bottom: 20px;
+  margin: 0;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+/* Panels */
+.panel {
+  position: absolute;
+  top: 0;
+  z-index: 2;
+  width: 320px;
+  max-height: calc(100% - 24px);
+  overflow: auto;
+  background: var(--paper);
+  border: var(--border);
+}
+.panel.left { left: 24px; border-top: 0; }     /* hangs from the toolbar, under the Instructions button */
+.panel.right { right: 24px; border-top: 0; }
+.panel .body { padding: 20px 22px 24px; }
+#instructions-list { margin: 0; padding-left: 18px; }
+#instructions-list li { margin-bottom: 16px; padding-left: 4px; }
+#instructions-tips { margin: 22px 0 0; padding: 20px 0 0 18px; border-top: var(--border); color: var(--muted); }
+#instructions-tips li { margin-bottom: 10px; padding-left: 4px; }
+
+/* Editors */
+.editor { position: absolute; z-index: 5; background: var(--paper); }
+.editor.form { width: 300px; padding: 24px; border: var(--border); }
+.editor.form .field { display: block; margin-bottom: 22px; }
+.editor.form .field > span,
+.editor.form legend {
+  display: block;
+  margin-bottom: 10px;
+  padding: 0;
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.editor.form fieldset { margin: 0 0 22px; padding: 0; border: 0; }
+.editor.form .choice { display: block; padding: 4px 0; cursor: pointer; }
+
+/* The large factor editor */
+.editor.form.factor {
+  width: min(1080px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  overflow: auto;
+  padding: 36px 52px 30px;
+  border: 2px solid var(--ink);
+  box-shadow: 0 0 0 9999px rgba(255, 255, 255, 0.75);   /* fades the board behind it */
+}
+.editor.factor .columns { display: grid; grid-template-columns: 1fr 1.05fr; gap: 64px; }
+.editor.factor .block { margin-bottom: 32px; }
+.editor.factor h3 { margin: 0 0 16px; font-size: 15px; font-weight: bold; }
+.editor.factor .type .swatch { width: 18px; height: 18px; border: var(--border); }
+.editor.factor .type:hover { background: var(--wash); }
+.editor.factor .types { display: grid; gap: 8px; }
+.editor.factor .type { display: grid; grid-template-columns: 18px 112px 1fr; gap: 16px; align-items: center; padding: 11px 16px; text-align: left; }
+.editor.factor .type span { font-size: 12px; color: var(--muted); }
+.editor.factor .selected, .editor.factor .selected:hover { background: var(--ink); color: var(--paper); }
+.editor.factor .selected span { color: #dddddd; }
+.editor.factor .types + input { margin-top: 10px; }
+@media (max-width: 860px) {
+  .editor.factor .columns { grid-template-columns: 1fr; gap: 0; }
+}
+.editor.inline textarea { resize: none; overflow: hidden; line-height: 1.45; font-style: italic; border: 1px dashed var(--ink); }
+/* The aim editor: helping questions first; then, after some space, the main question. Questions are plain
+   text and only the places to write are boxes. The aim's box is the one heavy thing: larger text, thicker line. */
+.editor.aim .block { margin-bottom: 22px; }
+.editor.aim h3 { margin: 0 0 8px; font-size: 14px; font-weight: normal; }
+.editor.aim .aim-main { margin-top: 40px; }
+.editor.aim .aim-main h3 { font-weight: bold; }
+.editor.aim .aim-main textarea { font-size: 17px; border-width: 2px; padding: 14px 16px; }
+
+/* The observation editor: a panel on the right edge of the board. The board stays in view and can be
+   moved around while writing. */
+.editor.form.factor.side {
+  top: 0; right: 0; bottom: 0; left: auto;
+  width: min(400px, 100%);
+  max-height: none;
+  display: flex; flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  border: 0; border-left: var(--border);
+  box-shadow: none;
+}
+.editor.side .side-head { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 14px 24px; border-bottom: var(--border); }
+.editor.side .side-head h2 { margin: 0; font-size: 11px; font-weight: bold; letter-spacing: 1.5px; text-transform: uppercase; }
+.editor.side .side-head h2 { flex: 1; }
+.editor.side .side-head button { border: 0; padding: 4px 10px; background: none; }
+.editor.side .side-head .close { font-size: 22px; line-height: 1; }
+.editor.side .side-head .delete { margin-right: 6px; font-size: 13px; text-decoration: underline; text-underline-offset: 4px; }
+.editor.side .side-head .delete:hover { text-decoration-thickness: 2px; }
+.editor.side .side-body { flex: 1; min-height: 0; overflow: auto; padding: 24px 24px 4px; }
+.editor.side .block { margin-bottom: 22px; }
+.editor.side h3 { margin: 0 0 10px; font-size: 14px; }
+.editor.side .types { display: flex; flex-wrap: wrap; gap: 8px; }
+.editor.side .type { display: flex; gap: 8px; padding: 7px 12px; }
+.editor.side .type .swatch { width: 14px; height: 14px; }
+.editor.side .type strong { font-weight: normal; }
+/* What the type under the pointer means. The space is always there, so nothing moves when it shows. */
+.editor.side .type-help { min-height: 18px; margin: 8px 0 0; font-size: 12px; line-height: 18px; }
+.editor.side .type-help + input { margin-top: 2px; }
+/* Asking on from an observation: a strip at the bottom of the panel with one more question and two plain
+   text answers. */
+.editor.side .ask { flex: none; margin: 0; padding: 26px 24px 40px; border-top: var(--border); }
+.editor.side .ask h3 { margin: 0 0 12px; }
+.editor.side .ask-buttons { display: flex; flex-direction: column; align-items: flex-start; }
+.editor.side .ask-buttons button { display: flex; gap: 10px; border: 0; padding: 6px 0; background: none; text-align: left; }
+.editor.side .ask-buttons i { font-style: normal; }
+.editor.side .ask-buttons span { text-decoration: underline; text-underline-offset: 4px; }
+.editor.side .ask-buttons button:hover span { text-decoration-thickness: 2px; }
+.editor.side .ask-buttons button:disabled { color: #aaaaaa; }
+
+/* Confirmation dialog */
+#dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.85);
+}
+.dialog-box { width: 400px; padding: 32px; background: var(--paper); border: var(--border); }
+.dialog-box p { margin: 0 0 28px; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 12px; }
+
+/* The connection handle of a card that is not selected shows while the pointer is over the card. */
+.hover-handle { display: none; }
+[data-item-id]:hover .hover-handle { display: inline; }
+#board.busy .hover-handle { display: none; }
+
+/* The choices shown at the middle of a selected connection: line, one way, both ways, reverse. */
+#connection-menu { position: absolute; z-index: 4; display: flex; transform: translate(-50%, 14px); background: var(--paper); }
+#connection-menu button { padding: 5px 10px; font-size: 12px; white-space: nowrap; }
+#connection-menu button + button { border-left: 0; }
+
+/* A note being typed: no connection handle or resize grip, and a frame around the text box to drag it by. */
+#board.typing [data-handle], #board.typing [data-resize] { display: none; }
+.editor.inline { box-sizing: content-box; padding: 10px; margin: -10px; background: transparent; cursor: move; }
+.editor.inline textarea { cursor: text; background: var(--paper); }
